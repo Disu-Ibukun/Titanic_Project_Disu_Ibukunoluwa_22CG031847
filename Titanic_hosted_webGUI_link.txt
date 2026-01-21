@@ -1,0 +1,6 @@
+Name: Disu Ibukunoluwa Raheemat
+Matric Number: 22CG031847
+Machine Learning Algorithm Used: Random Forest Classifier
+Model Persistence Method: Joblib
+Live URL: [Enter your deployed app URL here - e.g., https://your-app-name.onrender.com]
+GitHub Repository: [Enter your GitHub repo link here - e.g., https://github.com/yourusername/Titanic_Project_YourName_MatricNo]

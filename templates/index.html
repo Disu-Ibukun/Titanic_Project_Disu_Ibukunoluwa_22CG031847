@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Titanic Survival Predictor</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 550px;
+            width: 100%;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        h1 {
+            color: #667eea;
+            margin-bottom: 10px;
+            font-size: 32px;
+        }
+
+        .subtitle {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        input[type="number"],
+        select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 15px;
+            transition: all 0.3s ease;
+            background: white;
+        }
+
+        input[type="number"]:focus,
+        select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        button {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 10px;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        #result {
+            margin-top: 25px;
+            padding: 25px;
+            border-radius: 12px;
+            text-align: center;
+            display: none;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .survived {
+            background: linear-gradient(135deg, #d4edda 0%, #c3e6cb 100%);
+            border: 2px solid #28a745;
+        }
+
+        .not-survived {
+            background: linear-gradient(135deg, #f8d7da 0%, #f5c6cb 100%);
+            border: 2px solid #dc3545;
+        }
+
+        .result-title {
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+
+        .survived .result-title {
+            color: #155724;
+        }
+
+        .not-survived .result-title {
+            color: #721c24;
+        }
+
+        .result-probability {
+            font-size: 16px;
+            margin-top: 8px;
+            opacity: 0.8;
+        }
+
+        .result-icon {
+            font-size: 48px;
+            margin-bottom: 10px;
+        }
+
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .error {
+            background: #f8d7da;
+            color: #721c24;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 15px;
+            display: none;
+            border-left: 4px solid #dc3545;
+        }
+
+        .info-box {
+            background: #e7f3ff;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 25px;
+            border-left: 4px solid #2196F3;
+            font-size: 13px;
+            color: #0c5460;
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 25px;
+            padding-top: 20px;
+            border-top: 1px solid #e0e0e0;
+            font-size: 12px;
+            color: #666;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🚢 Titanic Survival Predictor</h1>
+            <p class="subtitle">Enter passenger details to predict survival probability</p>
+        </div>
+
+        <div class="info-box">
+            <strong>ℹ️ About:</strong> This ML model predicts whether a Titanic passenger would have survived based on their class, gender, age, fare, and port of embarkation.
+        </div>
+
+        <div class="input-group">
+            <label for="pclass">Passenger Class</label>
+            <select id="pclass" required>
+                <option value="">Select Class</option>
+                <option value="1">1st Class (Upper)</option>
+                <option value="2">2nd Class (Middle)</option>
+                <option value="3">3rd Class (Lower)</option>
+            </select>
+        </div>
+
+        <div class="input-group">
+            <label for="sex">Gender</label>
+            <select id="sex" required>
+                <option value="">Select Gender</option>
+                <option value="male">Male</option>
+                <option value="female">Female</option>
+            </select>
+        </div>
+
+        <div class="input-group">
+            <label for="age">Age (years)</label>
+            <input type="number" id="age" min="0" max="120" step="0.1" placeholder="e.g., 25" required>
+        </div>
+
+        <div class="input-group">
+            <label for="fare">Fare (£)</label>
+            <input type="number" id="fare" min="0" step="0.01" placeholder="e.g., 32.50" required>
+        </div>
+
+        <div class="input-group">
+            <label for="embarked">Port of Embarkation</label>
+            <select id="embarked" required>
+                <option value="">Select Port</option>
+                <option value="C">Cherbourg (France)</option>
+                <option value="Q">Queenstown (Ireland)</option>
+                <option value="S">Southampton (England)</option>
+            </select>
+        </div>
+
+        <button onclick="predict()" id="predictBtn">Predict Survival</button>
+
+        <div id="error" class="error"></div>
+        <div id="result"></div>
+
+        <div class="footer">
+            Powered by Random Forest Classifier | Machine Learning Project
+        </div>
+    </div>
+
+    <script>
+        async function predict() {
+            // Get input values
+            const pclass = document.getElementById('pclass').value;
+            const sex = document.getElementById('sex').value;
+            const age = document.getElementById('age').value;
+            const fare = document.getElementById('fare').value;
+            const embarked = document.getElementById('embarked').value;
+
+            // Validate inputs
+            if (!pclass || !sex || !age || !fare || !embarked) {
+                showError('Please fill in all fields');
+                return;
+            }
+
+            // Hide previous results
+            document.getElementById('result').style.display = 'none';
+            document.getElementById('error').style.display = 'none';
+
+            // Disable button and show loading
+            const btn = document.getElementById('predictBtn');
+            const originalText = btn.innerHTML;
+            btn.disabled = true;
+            btn.innerHTML = '<span class="loading"></span> Predicting...';
+
+            try {
+                // Make prediction request
+                const response = await fetch('/predict', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        pclass: pclass,
+                        sex: sex,
+                        age: age,
+                        fare: fare,
+                        embarked: embarked
+                    })
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    showResult(data);
+                } else {
+                    showError(data.error || 'Prediction failed');
+                }
+            } catch (error) {
+                showError('Network error. Please try again.');
+                console.error('Error:', error);
+            } finally {
+                // Re-enable button
+                btn.disabled = false;
+                btn.innerHTML = originalText;
+            }
+        }
+
+        function showResult(data) {
+            const resultDiv = document.getElementById('result');
+            const survived = data.survived === 1;
+            
+            resultDiv.className = survived ? 'survived' : 'not-survived';
+            resultDiv.innerHTML = `
+                <div class="result-icon">${survived ? '✅' : '❌'}</div>
+                <div class="result-title">${data.prediction}</div>
+                <div class="result-probability">
+                    Confidence: ${data.probability_formatted}
+                </div>
+            `;
+            resultDiv.style.display = 'block';
+        }
+
+        function showError(message) {
+            const errorDiv = document.getElementById('error');
+            errorDiv.textContent = '⚠️ ' + message;
+            errorDiv.style.display = 'block';
+        }
+
+        // Allow Enter key to submit
+        document.addEventListener('keypress', function(event) {
+            if (event.key === 'Enter') {
+                predict();
+            }
+        });
+    </script>
+</body>
+</html>
